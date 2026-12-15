@@ -1,0 +1,116 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-cloud-itonami-iso3166-qat
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.qatmarketentrycompliance.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-iso3166-qat")
+  (:iri-base "https://itonami.cloud/ns/qat-market-entry-compliance#")
+
+  (class :qat-market-entry-compliance/StatutoryCitation
+    (:extends [:kotoba/Resource])
+    (:implements [:qat-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :qat-market-entry-compliance/entityId)
+    (:required [:qat-market-entry-compliance/entityId :qat-market-entry-compliance/lawNumber :qat-market-entry-compliance/issuingAuthority :qat-market-entry-compliance/verificationSource :qat-market-entry-compliance/isVerified :qat-market-entry-compliance/enactmentDate])
+    (:invariant "Every governor check must execute before any commit or hold decision is recorded.")
+    (:meaning "Orchestrates the seven-check governor pipeline in priority order; hard violations are non-overridable."))
+
+  (class :qat-market-entry-compliance/CommercialRegistration
+    (:extends [:kotoba/Resource])
+    (:implements [:qat-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :qat-market-entry-compliance/entityId)
+    (:required [:qat-market-entry-compliance/entityId :qat-market-entry-compliance/crNumber :qat-market-entry-compliance/entityNameArabic :qat-market-entry-compliance/entityNameEnglish :qat-market-entry-compliance/registrationDate :qat-market-entry-compliance/isQaResident :qat-market-entry-compliance/taxStatus])
+    (:invariant "Advisor output is advisory only and never overrides a governor check result.")
+    (:meaning "Provides LLM-assisted advisory during the 'advise' phase of the StateGraph pipeline."))
+
+  (class :qat-market-entry-compliance/GovernorCheck
+    (:extends [:kotoba/Resource])
+    (:implements [:qat-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :qat-market-entry-compliance/entityId)
+    (:required [:qat-market-entry-compliance/entityId :qat-market-entry-compliance/checkName :qat-market-entry-compliance/priorityOrder :qat-market-entry-compliance/isHardViolation :qat-market-entry-compliance/resultStatus :qat-market-entry-compliance/evaluatedAt])
+    (:invariant "A determination without a verified citation is a hard violation and cannot proceed.")
+    (:meaning "Ensures every compliance determination cites at least one verified statutory basis."))
+
+  (class :qat-market-entry-compliance/MarketEntryApplication
+    (:extends [:kotoba/Resource])
+    (:implements [:qat-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :qat-market-entry-compliance/entityId)
+    (:required [:qat-market-entry-compliance/entityId :qat-market-entry-compliance/applicantCrNumber :qat-market-entry-compliance/submissionDate :qat-market-entry-compliance/currentPhase :qat-market-entry-compliance/evidenceChecklistComplete :qat-market-entry-compliance/llmAdvisorConfidence])
+    (:invariant "Non-Qatar-resident representatives must provide additional documentation before proceeding.")
+    (:meaning "Verifies that the authorized representative is a Qatar-resident entity per :requires-qa-entity? check."))
+
+  (class :qat-market-entry-compliance/AuditLedgerEntry
+    (:extends [:kotoba/Resource])
+    (:implements [:qat-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :qat-market-entry-compliance/entityId)
+    (:required [:qat-market-entry-compliance/entityId :qat-market-entry-compliance/applicationId :qat-market-entry-compliance/actionTaken :qat-market-entry-compliance/decidedBy :qat-market-entry-compliance/decisionTimestamp :qat-market-entry-compliance/isImmutable])
+    (:invariant "No existing ledger entry may be modified or deleted after creation.")
+    (:meaning "Maintains the append-only audit ledger; entries are immutable once written."))
+
+  (class :qat-market-entry-compliance/ProcurementRegulation
+    (:extends [:kotoba/Resource])
+    (:implements [:qat-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :qat-market-entry-compliance/entityId)
+    (:required [:qat-market-entry-compliance/entityId :qat-market-entry-compliance/regulationName :qat-market-entry-compliance/regulationNumber :qat-market-entry-compliance/effectiveDate :qat-market-entry-compliance/scopeDescription :qat-market-entry-compliance/isAmended])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A regulation governing tenders and auctions under Qatar's unified e-tendering platform (Monaqasat)."))
+
+  (relation :qat-market-entry-compliance/citesStatutoryBasis
+    (:from :qat-market-entry-compliance/MarketEntryApplication)
+    (:to :qat-market-entry-compliance/StatutoryCitation)
+    (:foreign-key :qat-market-entry-compliance/entityId))
+
+  (relation :qat-market-entry-compliance/requiresCommercialRegistration
+    (:from :qat-market-entry-compliance/MarketEntryApplication)
+    (:to :qat-market-entry-compliance/CommercialRegistration)
+    (:foreign-key :qat-market-entry-compliance/entityId))
+
+  (relation :qat-market-entry-compliance/executesGovernorCheck
+    (:from :qat-market-entry-compliance/MarketEntryApplication)
+    (:to :qat-market-entry-compliance/GovernorCheck)
+    (:foreign-key :qat-market-entry-compliance/entityId))
+
+  (relation :qat-market-entry-compliance/recordsAuditEntry
+    (:from :qat-market-entry-compliance/MarketEntryApplication)
+    (:to :qat-market-entry-compliance/AuditLedgerEntry)
+    (:foreign-key :qat-market-entry-compliance/entityId))
+
+  (relation :qat-market-entry-compliance/governedByRegulation
+    (:from :qat-market-entry-compliance/ProcurementRegulation)
+    (:to :qat-market-entry-compliance/StatutoryCitation)
+    (:foreign-key :qat-market-entry-compliance/entityId))
+
+  (action :qat-market-entry-compliance/submit-market-entry-application
+    (:target :qat-market-entry-compliance/MarketEntryApplication)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Creates a new market-entry application and transitions it to the 'intake' phase."))
+
+  (action :qat-market-entry-compliance/run-governor-check
+    (:target :qat-market-entry-compliance/GovernorCheck)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Evaluates a single governor check against the current application state and records the result."))
+
+  (action :qat-market-entry-compliance/commit-application-decision
+    (:target :qat-market-entry-compliance/AuditLedgerEntry)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Appends an immutable 'commit' entry to the audit ledger when all governor checks pass."))
+
+  (action :qat-market-entry-compliance/hold-application-for-approval
+    (:target :qat-market-entry-compliance/AuditLedgerEntry)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Appends a 'hold' entry to the audit ledger when a non-hard violation requires human review."))
+
+  (action :qat-market-entry-compliance/verify-statutory-citation
+    (:target :qat-market-entry-compliance/StatutoryCitation)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Marks a statutory citation as independently verified against its official source portal."))
+
+)
