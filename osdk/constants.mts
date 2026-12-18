@@ -1,11 +1,33 @@
 export const REPO_FULL_NAME = "cloud-itonami/app-itonami-cloud-itonami-iso3166-qat" as const;
 export const ONTOLOGY_RID = "ri.ontology.main.ontology.cloud-itonami-app-itonami-cloud-itonami-iso3166--v1" as const;
-export const ONTOLOGY_NAMESPACE = "cloud.itonami.qatmarketentrycompliance" as const;
+export const ONTOLOGY_NAMESPACE = "cloud.itonami.iso3166qat" as const;
 export const ONTOLOGY_API_NAME = "cloudItonamiAppItonamiCloudItonamiIso3166Qat" as const;
-export const ONTOLOGY_DISPLAY_NAME = "Qatari Market-Entry & Procurement Compliance Ontology" as const;
-export const ONTOLOGY_SUMMARY = "Ontology for Qatar's public-sector market-entry and procurement compliance pipeline, covering statutory citations, commercial registrations, governor checks, and audit-ledger decisions." as const;
-export const INTERFACE_API_NAME = "DomainGovernedArtifact" as const;
-export const SDK_PACKAGE_NAME = "@itonami/qat-market-entry-compliance-osdk/1" as const;
+export const ONTOLOGY_DISPLAY_NAME = "ISO3166-QAT Canonical Taxonomy" as const;
+export const ONTOLOGY_SUMMARY = "ISO3166-QAT: cloud-itonami-iso3166-qat" as const;
+export const INTERFACE_API_NAME = "gov.DomainGovernedArtifact" as const;
+export const CROSS_ONTOLOGY_MODE = true as const;
+export const ONTOLOGY_VERIFICATION_STATE = "confirmed" as const;
+export const CANONICAL_PARENT_OBJECT = "oac.BunruiTaikeiScheme" as const;
+export const CANONICAL_PARENT_INTERFACE = "oac.KuniChiikiBunrui" as const;
+export const IMPORTED_ONTOLOGY_REFS = ["west-manifest.governance-core (gov.DomainGovernedArtifact, gov.RepositoryAnchor)","itonami.oac.keisan.shushu (oac.BunruiTaikeiScheme)"] as const;
+export const CROSS_ONTOLOGY_LINKS = [
+  {
+    "apiName": "iso3166QatToRepositoryAnchor",
+    "fromObject": "Iso3166QatSchemeEntry",
+    "targetObject": "gov.RepositoryAnchor",
+    "targetOntology": "west-manifest.governance-core",
+    "foreignKey": "repositoryAnchorId"
+  },
+  {
+    "apiName": "iso3166QatToCanonicalParent",
+    "fromObject": "Iso3166QatSchemeEntry",
+    "targetObject": "oac.BunruiTaikeiScheme",
+    "targetOntology": "itonami.oac.keisan.shushu",
+    "foreignKey": "canonicalTargetId"
+  }
+] as const;
+export const MD_DOCS_INDEXED = 8 as const;
+export const SDK_PACKAGE_NAME = "@itonami/iso3166-qat-osdk/1" as const;
 export const GREEN_CROSS_ADR = "ADR-2608130100" as const;
 export const CREDENTIAL_CARDS_ADR = "ADR-0093" as const;
 export const RESERVED_YATAVERSE_PORT = 8788 as const;
@@ -17,33 +39,23 @@ export const GOVERNANCE_STATUSES = ["admitted", "passed", "recorded", "blocked"]
 export type GovernanceStatus = (typeof GOVERNANCE_STATUSES)[number];
 
 export const OBJECT_TYPE_PRIMARY_KEYS = {
-  "StatutoryCitation": "entityId",
-  "CommercialRegistration": "entityId",
-  "GovernorCheck": "entityId",
-  "MarketEntryApplication": "entityId",
-  "AuditLedgerEntry": "entityId",
-  "ProcurementRegulation": "entityId"
+  "Iso3166QatSchemeEntry": "schemeEntryId",
+  "Iso3166QatConceptNode": "conceptNodeId",
+  "Iso3166QatCrosswalkEdge": "crosswalkEdgeId",
+  "Iso3166QatReceipt": "receiptId"
 } as const;
 export const ACTION_BINDINGS = {
-  "submit-market-entry-application": {
-    "objectType": "MarketEntryApplication",
-    "primaryKey": "entityId"
+  "confirm-taxonomy-scheme": {
+    "objectType": "Iso3166QatSchemeEntry",
+    "primaryKey": "schemeEntryId"
   },
-  "run-governor-check": {
-    "objectType": "GovernorCheck",
-    "primaryKey": "entityId"
+  "register-concept-node": {
+    "objectType": "Iso3166QatConceptNode",
+    "primaryKey": "conceptNodeId"
   },
-  "commit-application-decision": {
-    "objectType": "AuditLedgerEntry",
-    "primaryKey": "entityId"
-  },
-  "hold-application-for-approval": {
-    "objectType": "AuditLedgerEntry",
-    "primaryKey": "entityId"
-  },
-  "verify-statutory-citation": {
-    "objectType": "StatutoryCitation",
-    "primaryKey": "entityId"
+  "record-crosswalk-edge": {
+    "objectType": "Iso3166QatCrosswalkEdge",
+    "primaryKey": "crosswalkEdgeId"
   }
 } as const;
 export type ActionApiName = keyof typeof ACTION_BINDINGS;
